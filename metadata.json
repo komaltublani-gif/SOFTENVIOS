@@ -1,0 +1,8 @@
+{
+  "name": "FotoCine Envíos — Gestión de Pedidos",
+  "description": "Aplicación de gestión logística y envíos para tienda de fotografía y vídeo con importación Excel/CSV, limpieza automática de datos y análisis.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

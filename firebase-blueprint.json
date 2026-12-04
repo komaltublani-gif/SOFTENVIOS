@@ -1,0 +1,622 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Perfil de usuario interno de la plataforma logística con rol asignado (admin, operador, nacex o persona_envio).",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID de Firebase Auth del usuario."
+        },
+        "usuario": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9._-]+$",
+          "description": "Nombre de usuario corto usado en el login."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160,
+          "description": "Correo ficticio interno (usuario@envios.local)."
+        },
+        "nombre": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Nombre visible del trabajador."
+        },
+        "rol": {
+          "type": "string",
+          "enum": ["admin", "operador", "nacex", "persona_envio"],
+          "description": "Rol de acceso en el sistema."
+        },
+        "personaEnvio": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Nombre exacto con el que aparece en los envíos cuando el rol es persona_envio."
+        },
+        "personaClave": {
+          "type": "string",
+          "maxLength": 120,
+          "pattern": "^[a-z0-9 ._\\-]+$",
+          "description": "Clave normalizada (minúsculas, sin acentos, espacios colapsados) de personaEnvio."
+        },
+        "activo": {
+          "type": "boolean",
+          "description": "Indica si la cuenta tiene acceso habilitado."
+        },
+        "creadoEn": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Marca temporal del servidor al crear el usuario."
+        },
+        "actualizadoEn": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Marca temporal del servidor en la última actualización."
+        }
+      },
+      "required": ["uid", "usuario", "email", "nombre", "rol", "activo", "creadoEn", "actualizadoEn"]
+    },
+    "Pedido": {
+      "title": "Pedido",
+      "description": "Pedido de envío de material fotográfico y de vídeo con destinatario y líneas.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "number",
+          "description": "Identificador numérico único del pedido."
+        },
+        "referencia": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "^[A-Z0-9_\\-]+$",
+          "description": "Referencia única del pedido (habitualmente 9 letras mayúsculas)."
+        },
+        "fecha": {
+          "type": "string",
+          "maxLength": 20,
+          "description": "Fecha del pedido en formato YYYY-MM-DD."
+        },
+        "importeTotal": {
+          "type": "number",
+          "description": "Importe total en euros."
+        },
+        "personaEnvio": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Persona o personas responsables de preparar el envío."
+        },
+        "imputacionesEnvio": {
+          "type": "array",
+          "description": "Lista denormalizada de imputaciones procedentes de envíos (máx. 50)."
+        },
+        "imputacionesManuales": {
+          "type": "array",
+          "description": "Lista de imputaciones manuales de importe y persona añadidas al pedido (máx. 20)."
+        },
+        "estado": {
+          "type": "string",
+          "enum": ["Pendiente", "Preparado", "Enviado", "Entregado", "Incidencia"],
+          "description": "Estado actual del envío."
+        },
+        "transportista": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Empresa transportista asignada."
+        },
+        "numeroSeguimiento": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Código de seguimiento del transportista."
+        },
+        "notas": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Observaciones internas o de entrega."
+        },
+        "destinatario": {
+          "type": "object",
+          "description": "Datos de envío del destinatario."
+        },
+        "lineas": {
+          "type": "array",
+          "description": "Lista acotada de líneas de producto del pedido (máx. 50), con numeroBultoPedido (1..M), envioId, entregado (bool) y entregadoEn (timestamp) opcionales."
+        },
+        "historialEstados": {
+          "type": "array",
+          "description": "Historial acotado de transiciones de estado (máx. 50)."
+        },
+        "historialTraslados": {
+          "type": "array",
+          "description": "Historial acotado de traslados de productos entre pedidos (máx. 50)."
+        },
+        "avisosImportacion": {
+          "type": "array",
+          "description": "Avisos detectados durante importación Excel/CSV (máx. 10)."
+        },
+        "creadoPor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "UID del usuario que creó el pedido."
+        },
+        "creadoEn": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp del servidor de creación."
+        },
+        "actualizadoEn": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp del servidor de última actualización."
+        }
+      },
+      "required": [
+        "id",
+        "referencia",
+        "estado",
+        "notas",
+        "destinatario",
+        "lineas",
+        "historialEstados",
+        "creadoPor",
+        "creadoEn",
+        "actualizadoEn"
+      ]
+    },
+    "BootstrapConfig": {
+      "title": "BootstrapConfig",
+      "description": "Documento centinela único que sella la creación del primer administrador del sistema.",
+      "type": "object",
+      "properties": {
+        "inicializado": {
+          "type": "boolean",
+          "description": "Indica que el primer administrador ya fue creado."
+        },
+        "creadoEn": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp del servidor cuando se inicializó el sistema."
+        }
+      },
+      "required": ["inicializado", "creadoEn"]
+    },
+    "ContadorEnvios": {
+      "title": "ContadorEnvios",
+      "description": "Contador correlativo para asignar IDs únicos a los envíos generados.",
+      "type": "object",
+      "properties": {
+        "ultimoId": {
+          "type": "number",
+          "description": "Último ID numérico asignado a un envío."
+        },
+        "actualizadoEn": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp del servidor de la última actualización."
+        }
+      },
+      "required": ["ultimoId", "actualizadoEn"]
+    },
+    "Envio": {
+      "title": "Envio",
+      "description": "Envío agrupado compuesto por bultos procedentes de uno o varios pedidos.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "number",
+          "description": "Identificador numérico correlativo del envío."
+        },
+        "referencia": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "^[A-Z0-9_\\-]+$",
+          "description": "Referencia única del envío."
+        },
+        "fecha": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 20,
+          "description": "Fecha del envío en formato YYYY-MM-DD."
+        },
+        "importe": {
+          "type": "number",
+          "description": "Importe del envío en euros (>= 0)."
+        },
+        "personaEnvio": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Persona responsable del envío."
+        },
+        "estado": {
+          "type": "string",
+          "enum": ["Pendiente", "Preparado", "Enviado", "Entregado", "Incidencia"],
+          "description": "Estado actual del envío."
+        },
+        "bultos": {
+          "type": "array",
+          "description": "Lista acotada de bultos del envío (máx. 100), con numeroBultoPedido, totalBultosPedido, importe, personaEnvio, entregado (bool) y entregadoEn (timestamp) opcionales."
+        },
+        "resumenPedidos": {
+          "type": "array",
+          "description": "Resumen desnormalizado de pedidos incluidos, bultos faltantes en otros envíos sin entregar o sin preparar y estado completo opcional (máx. 100), para lectura directa de Nacex sin consultar pedidos."
+        },
+        "calcularImporteDesdeBultos": {
+          "type": "boolean",
+          "description": "Indica si el importe total del envío se calcula como suma de los importes de sus bultos."
+        },
+        "historialEstados": {
+          "type": "array",
+          "description": "Historial acotado de estados del envío (máx. 50), con nota opcional (ej. entrega incompleta)."
+        },
+        "creadoPor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "UID del usuario que creó el envío."
+        },
+        "creadoEn": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp del servidor de creación."
+        },
+        "actualizadoEn": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp del servidor de última actualización."
+        }
+      },
+      "required": [
+        "id",
+        "referencia",
+        "fecha",
+        "importe",
+        "personaEnvio",
+        "estado",
+        "bultos",
+        "historialEstados",
+        "creadoPor",
+        "creadoEn",
+        "actualizadoEn"
+      ]
+    },
+    "EntregaNacex": {
+      "title": "EntregaNacex",
+      "description": "Registro aislado por combinación (envioId, personaClave, pedidoId) para confirmar que la Persona de envío entregó los bultos del pedido a Nacex.",
+      "type": "object",
+      "properties": {
+        "envioId": {
+          "type": "number",
+          "description": "ID numérico del envío origen."
+        },
+        "envioReferencia": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "^[A-Z0-9_\\-]+$",
+          "description": "Referencia del envío origen."
+        },
+        "personaEnvio": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Nombre visible de la Persona de envío."
+        },
+        "personaClave": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "^[a-z0-9 ._\\-]+$",
+          "description": "Clave normalizada de la Persona de envío."
+        },
+        "pedidoId": {
+          "type": "number",
+          "description": "ID numérico del pedido incluido en el envío."
+        },
+        "pedidoReferencia": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "^[A-Z0-9_\\-]+$",
+          "description": "Referencia del pedido."
+        },
+        "bultos": {
+          "type": "array",
+          "description": "Lista acotada (1..50) de bultos de ese pedido asignados a esa persona en ese envío."
+        },
+        "estado": {
+          "type": "string",
+          "enum": ["Pendiente", "Entregado", "Anulado"],
+          "description": "Estado de entrega a Nacex del grupo envio+persona+pedido."
+        },
+        "modificadoTrasEntrega": {
+          "type": "boolean",
+          "description": "Indica si los bultos fueron modificados por administración tras haber sido entregados a Nacex."
+        },
+        "entregadoANacexEn": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp del servidor cuando se confirmó la entrega a Nacex."
+        },
+        "entregadoANacexPor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Nombre visible de la persona que entregó el pedido a Nacex."
+        },
+        "entregadoANacexUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "UID del usuario autenticado que pulsó la confirmación."
+        },
+        "registradoPor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Nombre del administrador cuando registra la entrega en nombre de la persona."
+        },
+        "envioEliminado": {
+          "type": "boolean",
+          "description": "Indica que el envío origen fue eliminado conservando esta constancia de entrega a Nacex."
+        },
+        "creadoEn": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp del servidor de creación del registro."
+        },
+        "actualizadoEn": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp del servidor de la última actualización."
+        }
+      },
+      "required": [
+        "envioId",
+        "envioReferencia",
+        "personaEnvio",
+        "personaClave",
+        "pedidoId",
+        "pedidoReferencia",
+        "bultos",
+        "estado",
+        "modificadoTrasEntrega",
+        "creadoEn",
+        "actualizadoEn"
+      ]
+    },
+    "ConfigTicket": {
+      "title": "ConfigTicket",
+      "description": "Configuración editable del ticket térmico Epson TM-T20IV (empresa, serie, tipos de IGI, redondeo, anchos imprimibles y logotipo B/N).",
+      "type": "object",
+      "properties": {
+        "razonSocial": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "nrt": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "calle": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "codigoPostal": { "type": "string", "minLength": 1, "maxLength": 20 },
+        "pais": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "telefono": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "pdv": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "serie": { "type": "string", "minLength": 1, "maxLength": 16, "pattern": "^[A-Z0-9_\\-]+$" },
+        "tiposIgi": { "type": "array" },
+        "igiPorDefecto": { "type": "number" },
+        "preciosConIgi": { "type": "boolean" },
+        "reglaRedondeo": { "type": "string", "enum": ["0.10", "0.05", "1.00", "ninguno"] },
+        "anchoPapelDefecto": { "type": "number", "enum": [80, 58] },
+        "anchoImprimible80": { "type": "number" },
+        "anchoImprimible58": { "type": "number" },
+        "mostrarOP": { "type": "boolean" },
+        "mostrarPedidoEnLinea": { "type": "boolean" },
+        "mostrarDesgloseIgi": { "type": "boolean" },
+        "mostrarDocumentoNoFiscal": { "type": "boolean" },
+        "textoDocumentoNoFiscal": { "type": "string", "maxLength": 120 },
+        "mostrarCopiaEnReimpresion": { "type": "boolean" },
+        "textoCopia": { "type": "string", "maxLength": 60 },
+        "textoPie": { "type": "string", "maxLength": 120 },
+        "logoDataUrl": { "type": "string", "maxLength": 153600 },
+        "actualizadoEn": { "type": "string", "format": "date-time" },
+        "actualizadoPor": { "type": "string", "minLength": 1, "maxLength": 128 }
+      },
+      "required": [
+        "razonSocial",
+        "nrt",
+        "calle",
+        "codigoPostal",
+        "pais",
+        "telefono",
+        "pdv",
+        "serie",
+        "tiposIgi",
+        "igiPorDefecto",
+        "preciosConIgi",
+        "reglaRedondeo",
+        "anchoPapelDefecto",
+        "anchoImprimible80",
+        "anchoImprimible58",
+        "mostrarOP",
+        "mostrarPedidoEnLinea",
+        "mostrarDesgloseIgi",
+        "mostrarDocumentoNoFiscal",
+        "textoDocumentoNoFiscal",
+        "mostrarCopiaEnReimpresion",
+        "textoCopia",
+        "textoPie",
+        "logoDataUrl",
+        "actualizadoEn",
+        "actualizadoPor"
+      ]
+    },
+    "ContadorTickets": {
+      "title": "ContadorTickets",
+      "description": "Contadores correlativos por clave AÑO-SERIE para numeración de tickets.",
+      "type": "object",
+      "properties": {
+        "ultimaClave": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 21,
+          "pattern": "^[0-9]{4}-[A-Z0-9_\\-]+$"
+        },
+        "actualizadoEn": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ultimaClave", "actualizadoEn"]
+    },
+    "TicketEnvio": {
+      "title": "TicketEnvio",
+      "description": "Ticket de envío térmico con precios unitarios, descuentos, IGI desglosado por tipoIgi, redondeo e historial de impresiones.",
+      "type": "object",
+      "properties": {
+        "envioId": { "type": "number" },
+        "envioReferencia": { "type": "string", "minLength": 1, "maxLength": 32, "pattern": "^[A-Z0-9_\\-]+$" },
+        "numero": { "type": "string", "minLength": 6, "maxLength": 32, "pattern": "^[0-9]{4}-[A-Z0-9_\\-]+-[0-9]+$" },
+        "serie": { "type": "string", "minLength": 1, "maxLength": 16, "pattern": "^[A-Z0-9_\\-]+$" },
+        "anio": { "type": "number" },
+        "correlativo": { "type": "number" },
+        "fecha": { "type": "string", "format": "date-time" },
+        "lineas": { "type": "array" },
+        "formaPago": { "type": "string", "enum": ["", "Efectivo", "Tarjeta", "Transferencia", "Pendiente de cobro"] },
+        "anchoPapel": { "type": "number", "enum": [80, 58] },
+        "preciosConIgi": { "type": "boolean" },
+        "reglaRedondeo": { "type": "string", "enum": ["0.10", "0.05", "1.00", "ninguno"] },
+        "baseTotalCent": { "type": "number" },
+        "igiTotalCent": { "type": "number" },
+        "totalAntesRedondeoCent": { "type": "number" },
+        "redondeoCent": { "type": "number" },
+        "totalCent": { "type": "number" },
+        "desgloseIgi": { "type": "array" },
+        "atendidoPor": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "creadoPor": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "creadoEn": { "type": "string", "format": "date-time" },
+        "actualizadoEn": { "type": "string", "format": "date-time" },
+        "impresiones": { "type": "array" }
+      },
+      "required": [
+        "envioId",
+        "envioReferencia",
+        "numero",
+        "serie",
+        "anio",
+        "correlativo",
+        "fecha",
+        "lineas",
+        "formaPago",
+        "anchoPapel",
+        "preciosConIgi",
+        "reglaRedondeo",
+        "baseTotalCent",
+        "igiTotalCent",
+        "totalAntesRedondeoCent",
+        "redondeoCent",
+        "totalCent",
+        "desgloseIgi",
+        "atendidoPor",
+        "creadoPor",
+        "creadoEn",
+        "actualizadoEn",
+        "impresiones"
+      ]
+    },
+    "RegistroEliminacionEnvios": {
+      "title": "RegistroEliminacionEnvios",
+      "description": "Registro de auditoría inmutable (append-only) de eliminaciones masivas de envíos ejecutadas por administradores.",
+      "type": "object",
+      "properties": {
+        "fecha": { "type": "string", "format": "date-time" },
+        "usuario": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "cantidadEliminada": { "type": "number" },
+        "envioIds": { "type": "array" },
+        "incluyeEntregados": { "type": "boolean" },
+        "copiaDescargada": { "type": "boolean" },
+        "omitidos": { "type": "number" },
+        "fallidos": { "type": "number" }
+      },
+      "required": [
+        "fecha",
+        "usuario",
+        "uid",
+        "cantidadEliminada",
+        "envioIds",
+        "incluyeEntregados",
+        "copiaDescargada",
+        "omitidos",
+        "fallidos"
+      ]
+    }
+  },
+  "firestore": {
+    "/config/bootstrap": {
+      "schema": {
+        "$ref": "#/entities/BootstrapConfig"
+      },
+      "description": "Documento único de bloqueo tras la creación del primer administrador."
+    },
+    "/config/contadorEnvios": {
+      "schema": {
+        "$ref": "#/entities/ContadorEnvios"
+      },
+      "description": "Contador correlativo para generar IDs de envíos."
+    },
+    "/config/ticket": {
+      "schema": {
+        "$ref": "#/entities/ConfigTicket"
+      },
+      "description": "Configuración general y logotipo en blanco y negro de los tickets de envío."
+    },
+    "/config/contadorTickets": {
+      "schema": {
+        "$ref": "#/entities/ContadorTickets"
+      },
+      "description": "Contadores correlativos por año y serie ({AÑO}-{SERIE}) para numeración de tickets."
+    },
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Documentos de usuarios internos y sus roles (admin, operador, nacex o persona_envio)."
+    },
+    "/pedidos/{pedidoId}": {
+      "schema": {
+        "$ref": "#/entities/Pedido"
+      },
+      "description": "Pedidos de envío gestionados por administradores y operadores autenticados (y actualizados por nacex en entregas al cliente)."
+    },
+    "/envios/{envioId}": {
+      "schema": {
+        "$ref": "#/entities/Envio"
+      },
+      "description": "Envíos compuestos por bultos de pedidos, accesibles solo a admin/operador y nacex (estado Enviado)."
+    },
+    "/entregasNacex/{entregaId}": {
+      "schema": {
+        "$ref": "#/entities/EntregaNacex"
+      },
+      "description": "Registros aislados (envioId__personaClave__pedidoId) para confirmar la entrega a Nacex por persona_envio y consultar historial por admin/operador."
+    },
+    "/ticketsEnvio/{envioId}": {
+      "schema": {
+        "$ref": "#/entities/TicketEnvio"
+      },
+      "description": "Tickets de envío vinculados 1:1 a envios/{envioId}, accesibles exclusivamente a admin y operador."
+    },
+    "/registroEliminaciones/{registroId}": {
+      "schema": {
+        "$ref": "#/entities/RegistroEliminacionEnvios"
+      },
+      "description": "Historial inmutable de eliminaciones masivas de envíos, accesible exclusivamente a administradores."
+    }
+  }
+}
